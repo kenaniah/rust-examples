@@ -5,7 +5,9 @@ use std::{
 
 use tokio::time::Instant;
 
-use crate::data::{CpuReport, MemoryReport, SystemReport};
+use crate::cpu::CpuReport;
+use crate::data::SystemReport;
+use crate::memory::MemoryReport;
 
 /// A struct to hold summary statistics for a set of samples.
 pub(crate) struct Statistics {

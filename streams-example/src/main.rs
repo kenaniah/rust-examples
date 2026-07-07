@@ -3,11 +3,15 @@ use std::time::Duration;
 use futures::{StreamExt as _, stream};
 use tokio::time::Instant;
 
+use crate::cpu::cpu_stream;
 use crate::data::SystemReport;
+use crate::memory::memory_stream;
 use crate::stats::Accumulator;
-use crate::streams::{cpu_stream, memory_stream, tick_stream};
+use crate::streams::tick_stream;
 
+mod cpu;
 mod data;
+mod memory;
 mod stats;
 mod streams;
 
