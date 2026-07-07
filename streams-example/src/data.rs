@@ -1,10 +1,16 @@
 use crate::cpu::CpuReport;
 use crate::memory::MemoryReport;
 
-/// An enum representing different types of system reports.
+/// The different kinds of system measurements we collect.
 #[derive(Debug)]
-pub(crate) enum SystemReport {
+pub(crate) enum Measurement {
     Cpu(CpuReport),
     Memory(MemoryReport),
-    ReportTick,
+}
+
+/// A stream event: either a new data sample or a reporting tick.
+#[derive(Debug)]
+pub(crate) enum Event {
+    Data(Measurement),
+    Tick,
 }

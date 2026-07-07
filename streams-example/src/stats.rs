@@ -6,7 +6,7 @@ use std::{
 use tokio::time::Instant;
 
 use crate::cpu::CpuReport;
-use crate::data::SystemReport;
+use crate::data::Measurement;
 use crate::memory::MemoryReport;
 
 /// A struct to hold summary statistics for a set of samples.
@@ -75,21 +75,20 @@ impl Accumulator {
     }
 
     /// Ingest one sample.
-    pub(crate) fn record(&mut self, m: SystemReport) {
+    pub(crate) fn record(&mut self, m: Measurement) {
         match m {
-            SystemReport::Cpu(CpuReport {
+            Measurement::Cpu(CpuReport {
                 temperature_c,
                 load_avg,
             }) => {
                 self.temps.push(temperature_c);
                 self.loads.push(load_avg);
             }
-            SystemReport::Memory(MemoryReport {
+            Measurement::Memory(MemoryReport {
                 memory_pct: used_memory_mb,
             }) => {
-                self.memory_use.push(used_memory_mb as f32);
+                self.memory_use.push(used_memory_mb);
             }
-            SystemReport::ReportTick => {}
         }
     }
 
@@ -120,16 +119,16 @@ pub(crate) struct StatisticsReport {
 
 impl Display for StatisticsReport {
     fn fmt(&self, f: &mut Formatter<'_>) -> std::fmt::Result {
-        let w = 80;
+        let w = 77;
         let bar = "=".repeat(w - 1);
         writeln!(f, "+{bar}+")?;
         writeln!(
             f,
-            "|  Report #{:<3}      |  t = {:.2}s{:>pad$}|",
+            "|  Report #{:<3}      | t = {:.2}s{:>pad$}|",
             self.seq,
             self.elapsed.as_secs_f32(),
             "",
-            pad = w - 32
+            pad = w - 31
         )?;
         writeln!(f, "+{bar}+")?;
         fn row(

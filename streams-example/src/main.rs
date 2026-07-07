@@ -4,7 +4,7 @@ use futures::{StreamExt as _, stream};
 use tokio::time::Instant;
 
 use crate::cpu::cpu_stream;
-use crate::data::SystemReport;
+use crate::data::{Event, Measurement};
 use crate::memory::memory_stream;
 use crate::stats::Accumulator;
 use crate::streams::tick_stream;
@@ -48,11 +48,11 @@ async fn main() {
     stream::select(
         // ── Data streams, unified into Event::Data ────
         stream::select(
-            cpu_stream().map(SystemReport::Cpu),
-            memory_stream().map(SystemReport::Memory),
+            cpu_stream().map(|r| Event::Data(Measurement::Cpu(r))),
+            memory_stream().map(|r| Event::Data(Measurement::Memory(r))),
         ),
         // ── 2-second reporting tick ───────────────────
-        tick_stream(Duration::from_secs(2)).map(|()| SystemReport::ReportTick),
+        tick_stream(Duration::from_secs(2)).map(|()| Event::Tick),
     )
     // ── Windowed aggregation ──────────────────────────
     //
@@ -68,9 +68,9 @@ async fn main() {
     //   "nothing to emit yet" from "here's a report".
     .scan(Accumulator::new(start), |acc, event| {
         std::future::ready(Some(match event {
-            SystemReport::ReportTick => Some(acc.flush()),
-            report => {
-                acc.record(report);
+            Event::Tick => Some(acc.flush()),
+            Event::Data(measurement) => {
+                acc.record(measurement);
                 None
             }
         }))
