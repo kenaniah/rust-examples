@@ -6,7 +6,7 @@ use std::{
 use tokio::time::Instant;
 
 use crate::cpu::CpuReport;
-use crate::data::Measurement;
+use crate::data::{Event, Measurement};
 use crate::memory::MemoryReport;
 
 /// A struct to hold summary statistics for a set of samples.
@@ -75,7 +75,7 @@ impl Accumulator {
     }
 
     /// Ingest one sample.
-    pub(crate) fn record(&mut self, m: Measurement) {
+    fn record(&mut self, m: Measurement) {
         match m {
             Measurement::Cpu(CpuReport {
                 temperature_c,
@@ -92,8 +92,19 @@ impl Accumulator {
         }
     }
 
+    /// Process one event: record data samples, flush on tick.
+    pub(crate) fn handle(&mut self, event: Event) -> Option<StatisticsReport> {
+        match event {
+            Event::Data(measurement) => {
+                self.record(measurement);
+                None
+            }
+            Event::Tick => Some(self.flush()),
+        }
+    }
+
     /// Drain the current window and return a summary.
-    pub(crate) fn flush(&mut self) -> StatisticsReport {
+    fn flush(&mut self) -> StatisticsReport {
         self.report_seq += 1;
         let r = StatisticsReport {
             seq: self.report_seq,
