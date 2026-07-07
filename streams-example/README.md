@@ -1,4 +1,4 @@
-# streams-example
+# Rust Streams Example
 
 A reactive data pipeline built with [`futures::Stream`](https://docs.rs/futures/latest/futures/stream/trait.Stream.html) and [Tokio](https://tokio.rs). Merges simulated CPU and memory telemetry, windows the data on a 2-second timer, computes summary statistics, and prints reports — all expressed as a single composable stream expression.
 
@@ -27,7 +27,7 @@ src/
 ### Pipeline Overview
 
 ```mermaid
-graph LR
+graph
     CPU["cpu_stream()
     ~100 Hz"] -->|".map() → Event"| S1["select()"]
     MEM["memory_stream()
